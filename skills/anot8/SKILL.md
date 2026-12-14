@@ -11,7 +11,7 @@ metadata:
 
 Anot8 turns screenshot annotation into a declarative, self-verifying loop. Instead of guessing pixel coordinates blindly once, you write a JSON spec (`.anot8.json`), render it, look at the rendered PNG and the returned pixel bounding boxes, and refine placement with edit ops where anchors (`@id.right`) stay live.
 
-Everything runs locally on the user's machine. Nothing is uploaded.
+Annotation and rendering run on the user's machine. Capture can use local Chromium or a browser the user configures.
 
 ---
 
@@ -23,21 +23,29 @@ This skill only contains instructions. The engine is the `@ksprashu/anot8` npm p
 2. **Otherwise use the CLI** through a shell. Resolve the command once and reuse it:
    - `anot8` if it is on `PATH` (`command -v anot8`)
    - inside an Anot8 source checkout (`cli/anot8.ts` exists): `npm run build:cli` once, then `node dist-cli/anot8.js`
-   - anywhere else: `npx -y @ksprashu/anot8@1.1.0`. Keep the version: it is the release this skill was written against, and a floating `@latest` would run whatever was published most recently.
+   - anywhere else: `npx -y @ksprashu/anot8@1.1.1`. Keep the version: it is the release this skill was written against, and a floating `@latest` would run whatever was published most recently.
 
    Below, `anot8 <cmd>` means whichever command you resolved. After `render`, open the output PNG with your image/file viewing tool to check it visually; the command also prints each annotation's `bounds` as JSON.
 3. **No Node.js** (`node --version` fails or is below 20): ask the user to install Node 20+, or hand them the web app at https://anot8.ksprashu.dev/ with a spec they can drop onto the canvas.
 
+### Capture a page from selectors
+
+If `anot8 --help` lists `capture` and the optional `playwright-core` dependency
+is installed, use `anot8 capture <url> -o shot.png --annotate 'h1=box:Heading'`
+for a trusted page the user wants to capture. Use `--full-page` for targets
+below the fold. Open or render the sibling `shot.anot8.json` to verify the
+captured bounds. Use the local CLI for this workflow.
+
 ### Optional: register the MCP server
 
-If the user wants the MCP tools for future sessions, offer to register `npx -y @ksprashu/anot8@1.1.0 mcp` as a stdio server. Ask before editing their agent config.
+If the user wants the MCP tools for future sessions, offer to register `npx -y @ksprashu/anot8@1.1.1 mcp` as a stdio server. Ask before editing their agent config.
 
 | Harness | Command |
 |---|---|
-| Claude Code | `claude mcp add -s user anot8 -- npx -y @ksprashu/anot8@1.1.0 mcp` |
-| Gemini CLI | `gemini mcp add -s user anot8 npx -y @ksprashu/anot8@1.1.0 mcp` |
-| Codex CLI | `codex mcp add anot8 -- npx -y @ksprashu/anot8@1.1.0 mcp` |
-| Any MCP client (JSON config) | `{ "mcpServers": { "anot8": { "command": "npx", "args": ["-y", "@ksprashu/anot8@1.1.0", "mcp"] } } }` |
+| Claude Code | `claude mcp add -s user anot8 -- npx -y @ksprashu/anot8@1.1.1 mcp` |
+| Gemini CLI | `gemini mcp add -s user anot8 npx -y @ksprashu/anot8@1.1.1 mcp` |
+| Codex CLI | `codex mcp add anot8 -- npx -y @ksprashu/anot8@1.1.1 mcp` |
+| Any MCP client (JSON config) | `{ "mcpServers": { "anot8": { "command": "npx", "args": ["-y", "@ksprashu/anot8@1.1.1", "mcp"] } } }` |
 
 The MCP server picks up new tools only after the harness restarts; keep using the CLI in the current session.
 

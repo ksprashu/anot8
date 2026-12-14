@@ -41,6 +41,16 @@ afterAll(() => {
 });
 
 describe('anot8 CLI', () => {
+  it('capture rejects malformed annotations and unsafe page schemes before loading Chromium', () => {
+    const output = path.join(tmp, 'capture.png');
+    const invalidSelector = run(['capture', 'https://example.test', '-o', output, '--annotate', '#button']);
+    expect(invalidSelector.code).toBe(2);
+    expect(invalidSelector.stderr).toContain('selector=box:note');
+
+    const file = run(['capture', 'file:///tmp/anot8-test.html', '-o', output]);
+    expect(file.code).not.toBe(0);
+  });
+
   it('inspect prints image dimensions', () => {
     const { code, stdout } = run(['inspect', path.join(FIXTURES, 'screen.png')]);
     expect(code).toBe(0);

@@ -272,6 +272,25 @@ anot8 share shot.anot8.json
 | **Resource** | `anot8://guide`, `anot8://schema/spec`, `anot8://schema/ops` | Guide and JSON Schemas exposed as MCP resources |
 | **Prompt** | `annotate-screenshot`, `redact-screenshot` | Guided prompts for closed-loop visual callouts and privacy redaction |
 
+#### Capture a web page with selector boxes
+
+Install the optional `playwright-core` dependency next to Anot8. For local captures,
+install Chromium with `npx playwright-core install chromium`. Run:
+
+```sh
+anot8 capture https://example.com -o screenshot.png --viewport 1280x800 --dpr 2 \
+  --annotate 'h1=box:Page heading'
+```
+
+The command writes a new PNG and a sibling `screenshot.anot8.json` file. With
+`--full-page`, selectors can match content below the fold. Boxes match a single
+visible element per selector and use the PNG's natural pixel coordinates.
+
+For a [hosted virtual browser](https://cloudbrowser.tv/virtual-browser) that
+supplies a browser-level CDP WebSocket URL, set `ANOT8_CDP_URL` in your runtime
+environment. The command creates a separate context and leaves the browser
+running after the capture. Keep authenticated URLs out of specs and shell history.
+
 See **[docs/agent-usage.md](docs/agent-usage.md)** and **[skills/anot8/SKILL.md](skills/anot8/SKILL.md)** for the full spec reference (anchors, percentages, hex colors, text labels, crop and padding), edit ops, MCP server, and browser bridge.
 
 ---
