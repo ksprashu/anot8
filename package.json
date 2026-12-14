@@ -1,6 +1,6 @@
 {
   "name": "@ksprashu/anot8",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Parametric screenshot annotation: CLI, stdio MCP server and agent skill for Anot8",
   "license": "Apache-2.0",
   "author": "Prashanth Subrahmanyam <ksprashanth82@gmail.com>",
@@ -72,6 +72,7 @@
     "jsdom": "^26.0.0",
     "lucide-react": "^0.475.0",
     "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.66.0",
     "pngjs": "^7.0.0",
     "postcss": "^8.5.3",
     "react": "^18.3.1",
@@ -84,5 +85,13 @@
     "vite": "^6.2.0",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^3.0.6"
+  },
+  "peerDependencies": {
+    "playwright-core": "^1.66.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
   }
 }

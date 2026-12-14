@@ -20,10 +20,13 @@ import {
   summarizeCompiledAnnotations,
 } from '../src/core/node/render';
 import { startMcpServer } from './mcp';
+import { capturePage } from './capture';
 
 const USAGE = `anot8 — parametric screenshot annotation
 
 Usage:
+  anot8 capture <url> -o shot.png [--viewport WIDTHxHEIGHT] [--dpr n] [--full-page] [--cdp url]
+                                 [--annotate 'selector=box:Note' ...]
   anot8 inspect <image>                          Print image dimensions as JSON
   anot8 init <image> [-o spec.json] [--palette colors.json]
                                                  Write a starter spec; --palette seeds named colors
@@ -92,6 +95,11 @@ function parseCommandArgs(args: string[]) {
       allowPositionals: true,
       options: {
         out: { type: 'string', short: 'o' },
+        viewport: { type: 'string' },
+        dpr: { type: 'string' },
+        'full-page': { type: 'boolean' },
+        cdp: { type: 'string' },
+        annotate: { type: 'string', multiple: true },
         md: { type: 'string' },
         format: { type: 'string' },
         scale: { type: 'string' },
@@ -118,6 +126,27 @@ async function main(argv: string[]): Promise<void> {
   }
 
   switch (command) {
+    case 'capture': {
+      const url = requirePositional(positionals, 'url');
+      if (!values.out) throw new UsageError('Pass -o to set the PNG output path');
+      const size = values.viewport?.match(/^(\d+)x(\d+)$/);
+      if (values.viewport !== undefined && !size) throw new UsageError('--viewport must be WIDTHxHEIGHT');
+      const annotations = values.annotate?.map((value) => {
+        const split = value.indexOf('=box:');
+        if (split < 1) throw new UsageError('--annotate must use selector=box:note');
+        return { selector: value.slice(0, split), note: value.slice(split + '=box:'.length) };
+      });
+      print(await capturePage({
+        url,
+        output: values.out,
+        viewport: size ? { width: Number(size[1]), height: Number(size[2]) } : undefined,
+        dpr: values.dpr !== undefined ? Number(values.dpr) : undefined,
+        fullPage: values['full-page'],
+        annotations,
+      }, values.cdp));
+      return;
+    }
+
     case 'inspect': {
       const image = requirePositional(positionals, 'image');
       print({ source: image, ...(await inspectImage(image)) });
